@@ -1,7 +1,7 @@
 /* plekje: the start screen. Every app keeps its own data under its own name (localStorage: 'restje.items' and so on).
    This page only reads two counts, and sets the language and appearance of all four apps at once. */
 (() => {
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const DEMO = !!window.PLEKJE_DEMO; // set only in the preview build
   const APPS = ['kentekentje', 'rondje', 'kiesje', 'restje'];
   const $ = (id) => document.getElementById(id);
@@ -17,7 +17,7 @@
   // ---------------------------------------------------------------- what is on the tiles
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ABOUT = {
-    kentekentje: () => t('Kenteken en APK', 'Number plate and APK'),
+    kentekentje: () => t('Kenteken en APK', 'Plate and APK'),
     // Never anything personal here: this screen is easy to read along with.
     rondje: () => t('Cyclus en zwangerschap', 'Cycle and pregnancy'),
     kiesje() {
@@ -32,6 +32,7 @@
     },
   };
   const TEXT = {
+    free: ['Nog een plekje vrij', 'Room for one more'],
     language: ['Taal', 'Language'], appearance: ['Weergave', 'Appearance'],
     forAll: ['Dit geldt meteen voor alle vier de apps.', 'This applies to all four apps at once.'],
     move: ['Gegevens uit je losse apps', 'Data from your separate apps'],
