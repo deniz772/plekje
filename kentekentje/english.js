@@ -1,0 +1,45 @@
+/* kentekentje: the words of the RDW in English. The texts of the app itself are in app.js, see t().
+   What is not in here stays Dutch. */
+const EN_WORDS = {
+  ja: 'Yes', nee: 'No', logisch: 'Logical', onlogisch: 'Illogical', 'geen oordeel': 'No verdict',
+  // kinds of vehicles
+  personenauto: 'Passenger car', bedrijfsauto: 'Commercial vehicle', motorfiets: 'Motorcycle', 'motorfiets met zijspan': 'Motorcycle with sidecar', bromfiets: 'Moped', bus: 'Bus',
+  'driewielig motorrijtuig': 'Three-wheeler', aanhangwagen: 'Trailer', middenasaanhangwagen: 'Centre-axle trailer', 'autonome aanhangwagen': 'Full trailer', oplegger: 'Semi-trailer',
+  'land- of bosbouwtrekker': 'Tractor', 'land- of bosb aanhw of getr uitr stuk': 'Agricultural trailer', 'mobiele machine': 'Mobile machine', 'motorrijtuig met beperkte snelheid': 'Limited-speed vehicle',
+  // colours
+  geel: 'yellow', rood: 'red', blauw: 'blue', groen: 'green', oranje: 'orange', paars: 'purple', rose: 'pink', bruin: 'brown', beige: 'beige', creme: 'cream', wit: 'white', grijs: 'grey', zwart: 'black',
+  // fuels
+  benzine: 'Petrol', diesel: 'Diesel', elektriciteit: 'Electricity', alcohol: 'Alcohol', waterstof: 'Hydrogen',
+  // bodies
+  hatchback: 'hatchback', stationwagen: 'estate', mpv: 'MPV', 'gesloten opbouw': 'closed body', sedan: 'saloon', caravan: 'caravan', 'open wagen': 'open body', cabriolet: 'convertible', kampeerwagen: 'camper', coupe: 'coupe',
+  opleggertrekker: 'tractor unit', veewagen: 'livestock carrier', kipper: 'tipper', 'pick-up truck': 'pick-up truck', 'voor vervoer voertuigen': 'vehicle transporter', 'voor vervoer boten': 'boat transporter',
+  'open laadvloer': 'flatbed', 'neerklapbare zijschotten': 'drop sides', 'speciale groep': 'special group', 'voor rolstoelen toegankelijk voertuig': 'wheelchair accessible', 'afneembare bovenbouw': 'removable body',
+  'gecond. met temperatuurreg.': 'temperature controlled', 'gecond. zndr temperatuurreg.': 'insulated', 'geconditioneerd voertuig': 'insulated', huifopbouw: 'curtain-sided', servicewagen: 'service vehicle', 'voertuig met haakarm': 'hook lift',
+  'achterwaartse kipper': 'rear tipper', 'driezijdige kipper': 'three-way tipper', asfaltkipper: 'asphalt tipper', 'detailhandel/expositiedoel.': 'shop or exhibition', vuilniswagen: 'refuse truck', compressor: 'compressor', hoogwerker: 'aerial platform',
+  brandweerwagen: 'fire engine', containercarrier: 'container carrier', 'mobiele kraan': 'mobile crane', kraanwagen: 'crane truck', 'straatvgr,reiniger,rioolzgr': 'street or sewer cleaner', keetwagen: 'site cabin', 'niet nader aangeduid': 'not specified',
+  terreinvoertuig: 'off-road vehicle', ambulance: 'ambulance', tankwagen: 'tanker', 'tank v.v. gevaarl. stoffen': 'tanker for dangerous goods', betonmixer: 'concrete mixer', betonpomp: 'concrete pump', lijkwagen: 'hearse', ladderwagen: 'ladder truck',
+  'kaal chassis': 'bare chassis', takelwagen: 'tow truck', bergingsvoertuig: 'recovery vehicle', kolkenzuiger: 'gully emptier', koelwagen: 'refrigerated', 'open wagen met vast dak': 'open body with fixed roof', 'gepantserd voertuig': 'armoured vehicle', limousine: 'limousine',
+};
+/* The defects found most often at an APK, by the RDW's number (dataset hx2c-gt7k). */
+const EN_DEFECTS = {
+  '029': 'Number plate badly attached', '030': 'Number plate hard to read', '035': 'Rust damage to sill', '038': 'Rust damage to auxiliary beam', '041': 'Rust damage to subframe', '042': 'Rust damage to subframe mounting point',
+  '046': 'Load-bearing parts deformed or cracked', '052': 'Auxiliary beam cracked', '053': 'Body badly attached', '077': 'Fuel leak', '083': '(Matching) fuel cap missing',
+  115: 'Exhaust not gastight / unsafe outlet of exhaust gas', 117: 'Exhaust badly attached', 119: 'Excessive leak of other fluids', 122: 'CO above the legal limit', 128: 'Lambda value out of range', 141: 'Particulate filter not working well, too many particles',
+  145: 'Battery badly attached', 158: 'Engine mount rubber torn or fully detached', 177: 'Drive shaft boot badly attached', 178: 'Drive shaft boot damaged and not sealing', 179: 'Axle or suspension arm defective', 180: 'Axle or suspension arm badly attached',
+  182: 'Rust damage to axle, suspension arm or reaction rod', 184: 'Too much play in independent suspension pivot', 186: 'Too much play in stub axle or ball joint', 188: 'Ball joint boot damaged and not sealing', 190: 'Wheel bearing wear or damage can be heard or felt', 191: 'Too much play in wheel bearing',
+  200: 'Anti-roll bar badly attached, broken or cracked', 203: 'Tyre damaged', 205: 'Not enough tyre tread', 207: 'Tyre has bulge(s)', 210: 'Tyre pressure not correct', 211: 'Tyre pressure not equal on one axle', 212: 'Tyre pressure warning light reports a fault', 213: 'Tyre not fitted according to the rules',
+  222: 'Rust damage to spring seat', 224: 'Spring broken or cracked', 226: 'Suspension part defective or badly attached', 234: 'Cord layers of air spring damaged', 239: 'Shock absorber badly attached', 241: 'Shock absorber not working (well)',
+  250: 'Steering boot damaged, not sealing', 251: 'Steering boot badly attached', 259: 'Too much play in steering ball joint',
+  280: 'Brake part damaged, cracked or broken', 283: 'Brake parts too corroded', 285: 'Movement of brake part restricted', 289: 'Disc or drum brake drags', 295: 'Air leak in brakes', 297: 'Brake fluid leak', 307: 'Brake hose damaged, reinforcement visible', 310: 'Brake hose rubs against a part',
+  311: 'Brake pad carrier touches drum or disc', 312: 'Brake disc badly corroded', 313: 'Brake disc worn, may break', 314: 'Brake or parking brake cable defective', 315: 'Brake or parking brake cable broken', 316: 'Brake cylinder defective or may crack',
+  355: 'Parking brake too weak', 357: 'Parking brake does not work on 2 wheels', 361: 'Brake difference on one axle too large', 373: 'Door does not open normally', 388: 'Wipers not working', 389: 'Wipers not working well', 391: 'Wipers do not give enough visibility', 392: 'Windscreen washers not working', 393: 'Windscreen washers not working well',
+  395: 'Windscreen defrosting and demisting not working', 401: 'Mirror glass damaged or weathered', 414: 'Seat belt damaged', 417: 'Seat belt buckle not working', 421: 'Seat belt retractor not working', 429: 'Wheel or tyre not covered well', 430: 'Wheel guard missing', 431: 'Splash guard missing', 434: 'Outer part may come loose', 435: 'Sharp parts on the outside',
+  470: 'Rear light glass badly damaged or missing', 475: 'Rear light not working (well)', 478: 'Rear light colour wrong or not allowed', 480: 'Rear lights differ in size, strength or colour', 487: 'Reversing light not working (well)', 496: 'Number plate light not according to the rules', 497: 'Number plate light not working (well) or missing',
+  502: 'Dipped or main beam badly attached', 506: 'eCall system reports a fault', 507: 'Dipped or main beam not working (well)', 509: 'Headlight levelling not working (well)', 510: 'Dipped beam not fitted correctly', 514: 'Dipped or main beams differ in size, strength or colour', 516: 'Dipped beam wrongly adjusted', 520: 'Headlight with different beam pattern wrongly adjusted',
+  522: 'Dipped beam cut-off unclear', 524: 'Dipped beam pattern incorrect', 532: 'Rear fog light not working (well)', 540: 'Reflector missing', 542: 'Reflector defective', 555: 'None of the brake lights work', 556: 'Brake light not working (well)', 566: 'Indicators and glass badly damaged', 571: 'Indicator not working (well)', 572: 'Side indicator(s) not working (well)',
+  573: 'Hazard lights not working (well)', 576: 'Indicator colour wrong or not allowed', 578: 'Indicators differ in size, strength or colour', 584: 'Side light not working (well)', 585: 'Side light missing', 587: '(Side) marker light badly attached', 589: '(Side) marker light not working (well)', 596: 'Lights differ in strength or size', 597: 'Front fog light not according to the rules',
+  598: 'Front fog light wrongly adjusted', 610: 'Vehicle has lights that are not allowed', 656: 'Too much play in fifth wheel lock', 673: 'Horn not working or missing', 674: 'Horn not working well',
+  916: 'Brake line affected by corrosion', 939: 'Power supply interrupted for more than 5 minutes', 940: 'Error in motion data', 979: 'Splash guard not according to the rules', 983: 'Number plate light glass repaired, altered or missing', 992: 'Tyre has metal sticking out',
+  AC1: 'Tyre(s) with 1.6 to 2.5 mm of tread', AC2: 'Shock absorber leaks', AC3: 'Rust damage of 1.5 to 2.0E or over 15% loss of thickness', AC4: 'Steering or suspension ball joint worn 1.0 mm or less', AC5: 'Mechanical brake parts show wear', OP1: 'Covered part not checked (5.1b.3)',
+  RA1: 'Airbag or seat belt warning light reports a fault', RA2: 'Excessive leak of other fluids', RA3: 'Stability control warning light reports a fault', RA4: 'Tyre pressure warning light reports a fault', RA6: 'ABS warning light reports a fault', RA7: 'Electronic brake system warning light reports a fault',
+};

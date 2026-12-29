@@ -1,0 +1,78 @@
+/* plekje: four little apps, each in its own place. The start screen, in the style of the apps themselves. */
+
+@font-face { font-family: "Google Sans"; font-weight: 400; font-display: swap; src: url("fonts/GoogleSans-Regular.woff") format("woff"); }
+@font-face { font-family: "Google Sans"; font-weight: 500; font-display: swap; src: url("fonts/GoogleSans-Medium.woff") format("woff"); }
+@font-face { font-family: "Google Sans"; font-weight: 600; font-display: swap; src: url("fonts/GoogleSans-SemiBold.woff") format("woff"); }
+@font-face { font-family: "Google Sans"; font-weight: 700; font-display: swap; src: url("fonts/GoogleSans-Bold.woff") format("woff"); }
+
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
+:root {
+  --safe-bottom: env(safe-area-inset-bottom);
+  --cut: 0px; /* part of the page that falls off the bottom of the screen, see fitScreen() */
+  --bg: #E9E2FA; --card: #FFFFFF; --text: #23163F; --secondary: #5F5379; --accent: #5B34B8; --on-accent: #FFFFFF; --tint: #EDE6FB; --pin: #7C4DE0;
+  --shadow: 0 6px 18px rgba(70, 40, 140, .12); --dim: rgba(25, 12, 55, .46);
+  --font: "Google Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+/* The class is set in index.html and by applyTheme(). */
+:root.dark {
+  color-scheme: dark;
+  --bg: #1C1430; --card: #33264F; --text: #F8F5FF; --secondary: #C6B9E2; --accent: #C4A8FF; --on-accent: #22123F; --tint: #473669; --pin: #B08CFF;
+  --shadow: inset 0 0 0 1px rgba(200, 175, 255, .1); --dim: rgba(8, 3, 18, .66);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { font-family: var(--font); font-size: 17px; line-height: 1.35; overflow: hidden; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.page { position: fixed; inset: 0 0 var(--cut); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 6px) 20px max(16px, var(--safe-bottom)); }
+
+.top { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 5px 5px 22px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
+.wordmark { height: 27px; width: auto; flex: none; transform: translateY(-1px); }
+#date { flex: 1; min-width: 0; text-align: right; font-size: 14px; font-weight: 500; color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.round-button { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--accent); }
+.round-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ---------- The four places. Each keeps the colours of its own app, in light and dark. ---------- */
+
+.places { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(216px, 1fr); gap: 12px; }
+.place { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 18px 16px 0; border-radius: 30px; background: linear-gradient(var(--wall) 0 78%, var(--floor) 78%); color: var(--ink); transition: transform .18s; }
+.place:active { transform: scale(.97); }
+.place .mark { flex: none; align-self: flex-start; height: 27px; width: auto; max-width: 100%; }
+.about { flex: none; min-height: 2.6em; margin-top: 5px; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.place img { flex: 1; min-height: 0; width: 100%; margin: 4px 0 18px; object-fit: contain; object-position: 50% 100%; }
+.kentekentje { --wall: #FFB800; --floor: #EFA200; --ink: #14120C; --plate: #10308C; }
+.rondje { --wall: #F7B4C5; --floor: #EE98AE; --ink: #4A0A20; --drop: #C01F50; }
+.kiesje { --wall: #1B4FCB; --floor: #143FA8; --ink: #FFFFFF; --corn: #A9CBFF; --logo: #FFFFFF; }
+.restje { --wall: #15803D; --floor: #0F6A31; --ink: #FFFFFF; --leaf: #8FEAAE; --card: #15803D; }
+:root.dark .place { filter: brightness(.93); }
+@media (min-width: 560px) { .place { padding: 24px 24px 0; } .place .mark { height: 34px; } .about { font-size: 16px; } }
+@media (max-width: 340px) { .page { padding-left: 14px; padding-right: 14px; } .place .mark { height: 23px; } }
+
+/* ---------- Settings ---------- */
+
+dialog { position: fixed; inset: auto 0 var(--cut); width: 100%; max-width: 600px; max-height: 86%; margin: 0 auto; padding: 12px 20px max(24px, var(--safe-bottom)); overflow-y: auto; border: 0; border-radius: 34px 34px 0 0; background: var(--bg); color: var(--text); }
+dialog[open] { animation: rise .3s cubic-bezier(.22, .8, .3, 1); }
+dialog::backdrop { background: var(--dim); }
+@keyframes rise { from { transform: translateY(60%); } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 0 2px 4px; }
+.sheet-head .round-button { background: var(--card); }
+dialog h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+dialog h3 { margin: 16px 16px 6px; font-size: 13px; font-weight: 600; color: var(--secondary); }
+dialog p { margin: 8px 16px 0; font-size: 14px; color: var(--secondary); }
+dialog p.card { margin: 0; padding: 14px 16px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; color: var(--text); }
+.segment { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
+.segment.two { grid-template-columns: repeat(2, 1fr); }
+.segment button { min-height: 40px; border-radius: 20px; font-size: 15px; font-weight: 600; color: var(--secondary); }
+.segment button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Only in the preview on claude.ai: an app that is open inside the page ---------- */
+
+.open-app { position: fixed; inset: 0; z-index: 10; padding: env(safe-area-inset-top) 0 0; }
+.open-app iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } .place { transition: none; } }
