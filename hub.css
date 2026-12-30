@@ -55,6 +55,8 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 560px) { .place { padding: 24px 24px 0; } .place .mark { height: 34px; } .about { font-size: 16px; } }
 @media (max-width: 340px) { .page { padding-left: 14px; padding-right: 14px; } .place .mark { height: 23px; } }
 
+.place.soon .about { font-weight: 700; }
+
 /* Swapping tiles */
 .i-done, .top.moving .i-set { display: none; } .top.moving .i-done { display: block; }
 .top.moving .round-button { background: var(--accent); color: var(--on-accent); }

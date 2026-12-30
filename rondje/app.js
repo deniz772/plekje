@@ -2,7 +2,7 @@
    Everything stays on the phone (localStorage). The app sends nothing anywhere. */
 (function () {
   'use strict';
-  const VERSION = '2.0';
+  const VERSION = '2.1';
   const DEMO = !!window.RONDJE_DEMO; // set only in the preview build
 
   // ---------------------------------------------------------------- storage and state
@@ -12,8 +12,8 @@
   };
   /* mode, periods and cycle are from before version 2, when rondje also followed your cycle. The app no longer shows them,
      but they stay in a backup until you erase them. */
-  const DATA = ['mode', 'periods', 'days', 'cycle', 'preg', 'appts', 'past']; // everything that goes into a backup
-  const EMPTY = () => ({ mode: null, periods: [], days: {}, cycle: { len: 28, period: 5, fertile: true }, preg: null, appts: [], past: [] });
+  const DATA = ['mode', 'periods', 'days', 'cycle', 'preg', 'appts', 'past', 'bag']; // everything that goes into a backup
+  const EMPTY = () => ({ mode: null, periods: [], days: {}, cycle: { len: 28, period: 5, fertile: true }, preg: null, appts: [], past: [], bag: null });
   const state = { lang: LS.get('lang', /^en/i.test(navigator.language || '') ? 'en' : 'nl'), theme: LS.get('theme', 'auto'), ...EMPTY(), month: 0 };
   for (const k of DATA) state[k] = LS.get(k, state[k]);
   if (!state.preg || typeof state.preg.due !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(state.preg.due)) state.preg = null;
@@ -142,6 +142,18 @@
     'Je eerder ingevulde menstruaties worden van dit toestel gewist. Je zwangerschap, afspraken en notities blijven staan. Dit kun je niet terugdraaien.': 'The periods you filled in before will be erased from this device. Your pregnancy, appointments and notes stay. You can’t undo this.',
     'Ja, wis ze': 'Yes, erase them',
     'Je cyclusgegevens zijn gewist.': 'Your cycle data is erased.',
+    'Tas voor de bevalling': 'Bag for the birth',
+    'Nog niet begonnen': 'Not started yet',
+    'Inpakken': 'Packing',
+    'Alles zit erin. Je tas is klaar.': 'Everything is in. Your bag is ready.',
+    'Zet hem klaar voor week 37. Vraag je verloskundige of het ziekenhuis wat zij zelf al hebben.': 'Have it ready before week 37. Ask your midwife or the hospital what they already have.',
+    'Wijzig': 'Edit',
+    'Wijzigen': 'Edit',
+    'Iets toevoegen': 'Add something',
+    'Wat neem je mee?': 'What are you taking?',
+    'Voor wie': 'Who is it for',
+    'Vul in wat je meeneemt.': 'Fill in what you’re taking.',
+    'Van de lijst gehaald': 'Removed from the list',
     'Navigatie': 'Navigation',
     'Sluit': 'Close',
     'Vandaag invullen': 'Fill in today',
@@ -204,6 +216,12 @@
   const nextAppts = () => state.appts.filter((a) => a.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const relative = (d) => { const n = diff(d, today()); return n === 0 ? T('vandaag') : n === 1 ? T('morgen') : n > 1 && n < 14 ? `${T('over')} ${n} ${T('dagen')}` : shortDate(d); };
 
+  // ---------------------------------------------------------------- the bag for the birth
+  /** The list is made the first time you open it, in your language. */
+  const newBag = () => BAG_CATS.flatMap(([cat]) => BAG[cat].map(([nl, en]) => ({ id: newId(), name: L(nl, en), cat, done: false })));
+  const bagCount = () => (state.bag ? `${state.bag.filter((x) => x.done).length} ${T('van')} ${state.bag.length}` : T('Nog niet begonnen'));
+  const bagReady = () => !!state.bag && state.bag.length > 0 && state.bag.every((x) => x.done);
+
   // ---------------------------------------------------------------- icons
   const icon = (d, w = 1.9) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const CAL = 'M6.5 5.5h11A2.5 2.5 0 0 1 20 8v9.500a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.500V8a2.5 2.5 0 0 1 2.5-2.5zM4 10h16M8.5 3.500v3.500M15.5 3.500v3.5';
@@ -211,6 +229,7 @@
     plus: icon('M12 5v14M5 12h14', 2.4), close: icon('M6 6l12 12M18 6 6 18', 2.4), check: icon('M5 12.5l4.5 4.5L19 7.5', 3),
     calendar: icon(CAL), smile: icon('M12 3.500a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 14c1.800 2.600 5.200 2.600 7 0M9 9.500v.6M15 9.500v.6', 2),
     phone: icon('M7.5 4h2l1.5 4-2 1.500a11 11 0 0 0 5.5 5.500l1.5-2 4 1.500v2A2.5 2.5 0 0 1 17.300 19 13.5 13.5 0 0 1 5 6.700 2.5 2.5 0 0 1 7.5 4z'),
+    bag: icon('M5.500 9h13l1 9a2 2 0 0 1-2 2.200h-11a2 2 0 0 1-2-2.200zM8.500 9V7.500a3.500 3.500 0 0 1 7 0V9M12 17.200c-2-1.300-2.700-2.100-2.700-3a1.350 1.350 0 0 1 2.700-.5 1.350 1.350 0 0 1 2.700.5c0 .9-.7 1.700-2.700 3z', 1.7), edit: icon('M5 16.500V19h2.500L18 8.500 15.500 6z'),
     chevron: '<svg class="chevron" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
   /** The logo: rondje in Inter Black, with a heart in the round o and a round dot on the j. */
@@ -263,7 +282,7 @@
     return `<button class="now-card" data-action="week" data-w="${w}">${ring(280, [[0, Math.min(280, Math.max(12, n)), 'drop']], Math.min(280, n), fetus(w, 'ring'))}
         ${nowLine(w, `${T(w === 1 ? 'week' : 'weken')}${n % 7 ? ` ${T('en')} ${plural(n % 7, 'dag', 'dagen')}` : ` ${T('zwanger')}`}`, text)}<span class="more-line">${weekTitle(w)}${lengthOf(w) ? `, ${lengthOf(w)}` : ''}${ICON.chevron}</span></button>
       ${pills ? `<div class="pills">${pills}</div>` : '<div style="height:14px"></div>'}
-      <div class="facts">${appt ? fact('appt', ICON.calendar, esc(appt.title), `${relative(appt.date)}${appt.time ? `, ${esc(appt.time)}` : ''}`, `data-id="${esc(appt.id)}"`) : fact('appt-new', ICON.calendar, T('Zet een afspraak erin'), T('Bijvoorbeeld de verloskundige'))}
+      <div class="facts">${appt ? fact('appt', ICON.calendar, esc(appt.title), `${relative(appt.date)}${appt.time ? `, ${esc(appt.time)}` : ''}`, `data-id="${esc(appt.id)}"`) : w >= 30 && !bagReady() ? fact('bag', ICON.bag, T('Tas voor de bevalling'), bagCount()) : fact('appt-new', ICON.calendar, T('Zet een afspraak erin'), T('Bijvoorbeeld de verloskundige'))}
         ${feelFact()}${fact('call', ICON.phone, T('Wanneer bel je direct?'), T('Klachten waarbij je niet wacht'))}</div>`;
   }
   const homeHTML = () => (state.preg ? pregHome() : welcomeHTML());
@@ -313,7 +332,8 @@
     const small = isSmall(), soon = nextAppts(), show = soon.slice(0, small ? 1 : 2), open = TODO.filter((t) => !doneList().includes(t)).sort((a, b) => a[1] - b[1]).slice(0, small ? 3 : 4);
     const all = state.appts.length > show.length ? `<button class="row" data-action="all-appts"><span>${T('Alle afspraken')}</span><span class="row-value">${state.appts.length}</span></button>` : '';
     return `<div class="section-title first">${T('Afspraken')}</div><div class="group list">${show.map(apptRow).join('')}${all}<button class="row" data-action="appt-new"><span class="row-title accent">${ICON.plus}${T('Nieuwe afspraak')}</span></button></div>
-      <div class="section-title">${T(open.length ? 'Eerst regelen en kiezen' : 'Regelen en kiezen')}</div><div class="group list">${open.map(todoRow).join('')}<button class="row" data-action="all-todo"><span>${T('Hele lijst')}</span><span class="row-value">${doneList().length} ${T('van')} ${TODO.length} ${T('klaar')}</span></button></div>`;
+      <div class="section-title">${T(open.length ? 'Eerst regelen en kiezen' : 'Regelen en kiezen')}</div><div class="group list">${open.map(todoRow).join('')}<button class="row" data-action="all-todo"><span>${T('Hele lijst')}</span><span class="row-value">${doneList().length} ${T('van')} ${TODO.length} ${T('klaar')}</span></button></div>
+      <div class="section-title">${T('Inpakken')}</div><div class="group list"><button class="row" data-action="bag"><span class="row-title">${ICON.bag}${T('Tas voor de bevalling')}</span>${state.bag ? `<span class="row-value">${bagCount()}</span>` : ICON.chevron}</button></div>`;
   }
 
   // ---------------------------------------------------------------- Instellingen
@@ -342,6 +362,15 @@
   const SHEETS = {
     'all-appts': () => [T('Afspraken'), `<div class="group list">${nextAppts().map(apptRow).join('')}<button class="row" data-action="appt-new"><span class="row-title accent">${ICON.plus}${T('Nieuwe afspraak')}</span></button></div>
       ${state.appts.some((a) => a.date < today()) ? `<div class="section-title">${T('Geweest')}</div><div class="group list">${state.appts.filter((a) => a.date < today()).sort((a, b) => b.date.localeCompare(a.date)).map(apptRow).join('')}</div>` : ''}`],
+    bag: () => [T('Tas voor de bevalling'), `<p class="lead">${bagReady() ? T('Alles zit erin. Je tas is klaar.') : T('Zet hem klaar voor week 37. Vraag je verloskundige of het ziekenhuis wat zij zelf al hebben.')}</p>
+      ${BAG_CATS.map(([cat, nl, en]) => [L(nl, en), state.bag.filter((x) => x.cat === cat)]).filter((g) => g[1].length).map(([name, items]) => `<div class="section-title">${name}</div><div class="group list">${items.map((x) => `<div class="row list-row bag-row${x.done ? ' done' : ''}"><button class="bag-tick" data-action="pack" data-id="${esc(x.id)}" role="checkbox" aria-checked="${!!x.done}"><i class="tick${x.done ? ' on' : ''}"><i>${ICON.check}</i></i><span>${esc(x.name)}</span></button><button class="bag-edit" data-action="bag-item" data-id="${esc(x.id)}" aria-label="${T('Wijzig')}: ${esc(x.name)}">${ICON.edit}</button></div>`).join('')}</div>`).join('')}
+      <button class="primary-button wide" data-action="bag-new">${T('Iets toevoegen')}</button>`],
+    'bag-item'() {
+      const d = sheet.draft;
+      return [T(sheet.id ? 'Wijzigen' : 'Iets toevoegen'), `<label class="section-title first" for="f-name">${T('Wat neem je mee?')}</label><div class="group"><input class="field" id="f-name" autocomplete="off" maxlength="80" value="${esc(d.name)}"></div>
+        <div class="section-title">${T('Voor wie')}</div><div class="chips">${BAG_CATS.map(([id, nl, en]) => `<button data-action="bag-cat" data-v="${id}" aria-pressed="${id === d.cat}" class="${id === d.cat ? 'on' : ''}">${L(nl, en)}</button>`).join('')}</div>${error()}
+        <button class="primary-button wide" data-action="bag-save">${T('Bewaar')}</button>${sheet.id ? `<button class="primary-button wide quiet danger" data-action="bag-delete">${T('Verwijder')}</button>` : ''}`];
+    },
     'all-todo': () => [T('Regelen en kiezen'), `<div class="group list">${TODO.map(todoRow).join('')}</div><p class="section-footer">${T('Onderzoeken en vaccinaties zijn altijd je eigen keuze. Je verloskundige vertelt je er meer over.')}</p>`],
     data: () => [T('Je gegevens'), `<p class="lead">${T('Wat je invult staat alleen op dit toestel. rondje heeft geen account en stuurt niets door.')}</p>
       <div class="group list">${DEMO ? '' : `<button class="row" data-action="export"><span>${T('Maak een reservekopie')}</span>${ICON.chevron}</button><button class="row" data-action="import"><span>${T('Zet een reservekopie terug')}</span>${ICON.chevron}</button>`}${state.periods.length ? `<button class="row danger" data-action="wipe-cycle">${T('Wis oude cyclusgegevens')}</button>` : ''}<button class="row danger" data-action="wipe">${T('Wis alles')}</button></div><input type="file" id="file" accept=".json,application/json" hidden>
@@ -585,13 +614,14 @@
       && d.periods.every((p) => obj(p) && str(p.id) && isDate(p.start) && (p.end === null || (isDate(p.end) && p.end >= p.start)))
       && Object.entries(d.days).every(([k, l]) => isDate(k) && obj(l) && (!l.symptoms || (Array.isArray(l.symptoms) && l.symptoms.every(str))) && (!l.note || str(l.note)) && (!l.mood || str(l.mood)) && (!l.flow || str(l.flow)))
       && d.appts.every((a) => obj(a) && str(a.id) && str(a.title) && isDate(a.date) && str(a.time) && str(a.note))
-      && (d.preg === null || (obj(d.preg) && isDate(d.preg.due) && (!d.preg.done || Array.isArray(d.preg.done)))) && (d.mode !== 'pregnancy' || d.preg);
+      && (d.preg === null || (obj(d.preg) && isDate(d.preg.due) && (!d.preg.done || Array.isArray(d.preg.done)))) && (d.mode !== 'pregnancy' || d.preg)
+      && (d.bag == null || (Array.isArray(d.bag) && d.bag.every((x) => obj(x) && str(x.id) && str(x.name) && BAG_CATS.some((c) => c[0] === x.cat))));
   }
   async function importData(file) {
     try {
       const d = JSON.parse(await file.text());
       if (!checkBackup(d)) throw new Error('format');
-      for (const k of DATA) state[k] = d[k];
+      for (const k of DATA) state[k] = d[k] ?? EMPTY()[k];
       save(...DATA); closeSheet(); build(); render(); toast(T('Alles is teruggezet.'));
     } catch (e) { toast(T('Dit is geen reservekopie van rondje.')); }
   }
@@ -623,6 +653,7 @@
       const d = sheet.draft, t = today();
       const due = d.by === 'due' ? d.due : isDate(d.lmp) ? plus(d.lmp, 280) : '';
       if (!isDate(due) || diff(due, t) < -21 || diff(due, t) > 280) { fail('Deze datum kan niet kloppen. Kijk hem nog eens na.'); return; }
+      if (!state.preg && state.bag) { state.bag = state.bag.map((x) => ({ ...x, done: false })); save('bag'); } // a new pregnancy, a new bag
       state.preg = { done: [], ...state.preg, due }; save('preg'); restart();
     },
     stop: () => openSheet({ name: 'stop' }),
@@ -642,6 +673,24 @@
     'appt-delete'() { const old = state.appts; state.appts = old.filter((a) => a.id !== sheet.id); save('appts'); done('Afspraak verwijderd', () => { state.appts = old; save('appts'); }); },
     ics: () => shareAppt(state.appts.find((a) => a.id === sheet.id)),
     todo(el) { const id = el.dataset.id, l = state.preg.done || []; state.preg = { ...state.preg, done: l.includes(id) ? l.filter((x) => x !== id) : [...l, id] }; save('preg'); render(); if (!sheet && !l.includes(id)) toast(T('Afgevinkt'), () => { state.preg = { ...state.preg, done: l }; save('preg'); }); },
+    // the bag for the birth
+    bag() { if (!state.bag) { state.bag = newBag(); save('bag'); } openSheet({ name: 'bag' }); render(); },
+    pack(el) {
+      const id = el.dataset.id, was = bagReady();
+      state.bag = state.bag.map((x) => (x.id === id ? { ...x, done: !x.done } : x)); save('bag');
+      if (!was && bagReady() && !(state.preg.done || []).includes('bag')) { state.preg = { ...state.preg, done: [...(state.preg.done || []), 'bag'] }; save('preg'); } // also ticks it off in Regelen en kiezen
+      render();
+    },
+    'bag-new': () => openSheet({ name: 'bag-item', draft: { name: '', cat: 'you' } }),
+    'bag-item'(el) { const x = state.bag.find((i) => i.id === el.dataset.id); openSheet({ name: 'bag-item', id: x.id, draft: { name: x.name, cat: x.cat } }); },
+    'bag-cat'(el) { sheet.draft.cat = el.dataset.v; drawSheet(); },
+    'bag-save'() {
+      const { name, cat } = sheet.draft, id = sheet.id;
+      if (!name.trim()) { fail('Vul in wat je meeneemt.'); return; }
+      state.bag = id ? state.bag.map((x) => (x.id === id ? { ...x, name: name.trim(), cat } : x)) : [...state.bag, { id: newId(), name: name.trim(), cat, done: false }];
+      save('bag'); openSheet({ name: 'bag' }); render();
+    },
+    'bag-delete'() { const old = state.bag; state.bag = old.filter((x) => x.id !== sheet.id); save('bag'); openSheet({ name: 'bag' }); render(); toast(T('Van de lijst gehaald'), () => { state.bag = old; save('bag'); }); },
     'all-todo': () => openSheet({ name: 'all-todo' }), 'all-appts': () => openSheet({ name: 'all-appts' }), data: () => openSheet({ name: 'data' }), about: () => openSheet({ name: 'about' }),
     // settings
     theme(el) { state.theme = el.dataset.v; save('theme'); applyTheme(); render(); },

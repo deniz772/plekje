@@ -347,6 +347,14 @@ button.now-card { width: 100%; }
 :root.dark [aria-checked="true"] > .switch::after { background: var(--on-accent); }
 .warning-line + .section-title { margin-top: 14px; }
 
+/* ---------- The bag for the birth ---------- */
+
+.bag-row { padding: 0 6px 0 4px; gap: 0; }
+.bag-tick { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 4px; }
+.bag-tick span { overflow-wrap: anywhere; }
+.bag-edit { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--tertiary); } .bag-edit svg { width: 20px; height: 20px; }
+.row-title svg { flex: none; }
+
 /* ---------- Movement of the large character ---------- */
 
 .big .b-float { animation: b-float 4.5s ease-in-out infinite; }

@@ -57,6 +57,14 @@ const TODO = [
   ['plan', 30, 36, 'Bevalwensen bespreken', 'Discuss your birth wishes', 'Met je verloskundige, voor week 36', 'With your midwife, before week 36'],
   ['bag', 34, 37, 'Tas voor de bevalling inpakken', 'Pack your bag for the birth', 'Voor week 37', 'Before week 37'],
 ];
+/* The bag for the birth: [Dutch, English] per group. A start that you can change; put together from Dutch checklists for parents. */
+const BAG_CATS = [['papers', 'Papieren en spullen', 'Papers and things'], ['you', 'Voor jezelf', 'For yourself'], ['baby', 'Voor je baby', 'For your baby'], ['partner', 'Voor je partner', 'For your partner']];
+const BAG = {
+  papers: [['Identiteitsbewijs', 'ID'], ['Zorgpas', 'Health insurance card'], ['Zwangerschapskaart', 'Pregnancy record'], ['Geboorteplan', 'Birth plan'], ['Telefoon en oplader', 'Phone and charger'], ['Pinpas en geld voor parkeren', 'Bank card and parking money']],
+  you: [['Groot T-shirt of nachthemd', 'Large T-shirt or nightdress'], ['Makkelijke kleding voor naar huis', 'Comfortable clothes to go home in'], ['Ruime onderbroeken', 'Loose underwear'], ['Kraamverband', 'Maternity pads'], ['Voedingsbeha', 'Nursing bra'], ['Warme sokken en slippers', 'Warm socks and slippers'], ['Toilettas', 'Toiletries'], ['Medicijnen die je gebruikt', 'Medicines you use'], ['Iets te eten en te drinken', 'Something to eat and drink']],
+  baby: [['2 rompers', '2 bodysuits'], ['2 setjes kleding', '2 sets of clothes'], ['2 mutsjes', '2 hats'], ['2 paar sokjes', '2 pairs of socks'], ['Jasje of vestje', 'Jacket or cardigan'], ['Luiers', 'Nappies'], ['Dekentje of omslagdoek', 'Blanket or wrap'], ['Autostoeltje', 'Car seat']],
+  partner: [['Schone kleding', 'Clean clothes'], ['Tandenborstel en tandpasta', 'Toothbrush and toothpaste'], ['Warme trui of vest', 'Warm jumper or cardigan'], ['Iets te eten en te drinken', 'Something to eat and drink']],
+};
 /* When to call straight away. Source: brochure Zwanger! (midwives, GPs, gynaecologists, maternity care), May 2026. */
 const CALL = [
   ['Je verliest bloed uit je vagina. Bewaar je ondergoed of maandverband.', 'You are bleeding from your vagina. Keep your underwear or pad.'],

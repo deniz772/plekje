@@ -1,7 +1,7 @@
 /* plekje: the start screen. Every app keeps its own data under its own name (localStorage: 'restje.items' and so on).
    This page only reads a few things for the tiles, and sets the language and appearance of all apps at once. */
 (() => {
-  const VERSION = '2.3';
+  const VERSION = '2.4';
   const DEMO = !!window.PLEKJE_DEMO; // set only in the preview build
   const APPS = ['kentekentje', 'rondje', 'kiesje', 'restje', 'buitje', 'tripje'];
   const $ = (id) => document.getElementById(id);
@@ -20,6 +20,35 @@
 
   // ---------------------------------------------------------------- what is on the tiles
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+  // Rain within the hour, for the place that buitje shows. Your location comes from buitje; this screen never asks for it.
+  const MIN = 60000;
+  function rainSpot() {
+    const view = read('buitje.view', {}), chosen = view && view.type === 'place' && view.place, here = read('buitje.location', null);
+    const p = chosen || (here && Date.now() - here.at < 12 * 60 * MIN ? here : null);
+    if (!p || !(p.lat > 50.6 && p.lat < 53.7 && p.lon > 3.1 && p.lon < 7.4)) return null; // the radar is for the Netherlands
+    const name = chosen ? chosen.name : Date.now() - here.at > 2 * 60 * MIN ? (read('buitje.here', null) || {}).name : ''; // the name when you may be somewhere else by now
+    return { key: `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`, lat: +p.lat.toFixed(2), lon: +p.lon.toFixed(2), name: typeof name === 'string' ? name : '' };
+  }
+  let rainBusy = false;
+  async function checkRain() {
+    const spot = rainSpot(), last = read('buitje.rain', null);
+    if (DEMO || rainBusy || !spot || document.hidden || (last && last.key === spot.key && Date.now() - last.at < 10 * MIN)) return;
+    rainBusy = true;
+    try { write('buitje.rain', { key: spot.key, at: Date.now(), ...await plekjeRain.ahead(spot.lat, spot.lon) }); render(); } catch (e) { /* offline: the tile shows the forecast */ }
+    rainBusy = false;
+  }
+  function rainText(hour) {
+    const spot = DEMO ? { key: 'demo', name: '' } : rainSpot(), r = DEMO ? { key: 'demo', at: Date.now(), wet: false, change: Date.now() + 20 * MIN } : read('buitje.rain', null);
+    if (!spot || !r || r.key !== spot.key || Date.now() - r.at > 20 * MIN) return '';
+    const snow = hour && [71, 73, 75, 77, 85, 86].includes(hour.code), what = snow ? t('sneeuw', 'snow') : t('regen', 'rain'), where = spot.name ? ` (${spot.name})` : '';
+    if (r.change === null) return `${r.wet ? t(`nog een uur ${what}`, `${what} for an hour`) : t('komend uur droog', 'dry for an hour')}${where}`;
+    const n = Math.round((r.change - Date.now()) / (5 * MIN)) * 5;
+    if (n <= 0) return `${r.wet ? t('nu weer droog', 'dry again now') : t(`nu ${what}`, `${what} now`)}${where}`;
+    return `${r.wet ? t(`droog over ${n} min`, `dry in ${n} min`) : t(`${what} over ${n} min`, `${what} in ${n} min`)}${where}`;
+  }
+  const rainSoon = () => { const r = read('buitje.rain', null), spot = rainSpot(); return !DEMO && !!spot && !!r && r.key === spot.key && !r.wet && r.change !== null && Date.now() - r.at < 20 * MIN; };
   const ABOUT = {
     kentekentje: () => t('Kenteken en APK', 'Plate and APK'),
     // Never anything personal here: this screen is easy to read along with.
@@ -40,8 +69,10 @@
       const f = all && all[p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? `${p.lat.toFixed(3)},${p.lon.toFixed(3)}` : 'here'], now = Date.now();
       const hours = f && now - f.fetchedAt < 12 * 3600000 && Array.isArray(f.hours) ? f.hours : [];
       const at = hours.find((h) => h && h.time <= now && now - h.time < 3600000);
-      if (!at || !Number.isFinite(at.temp)) return t('Wat voor weer wordt het?', 'What’s the weather like?');
+      if (!at || !Number.isFinite(at.temp)) return cap(rainText(null)) || t('Wat voor weer wordt het?', 'What’s the weather like?');
       const deg = `${Math.round(at.temp) || 0}°`.replace('-', '−'), wet = (h) => h.code >= 51 && h.prob !== 0;
+      const alert = rainText(at);
+      if (alert) return `${deg}, ${alert}`;
       if (wet(at)) return `${deg}, ${t('nu nat', 'wet now')}`;
       const next = hours.find((h) => h && h.time > now && h.time < now + 8 * 3600000 && wet(h) && (h.prob == null || h.prob >= 40));
       return next ? `${deg}, ${t('nat rond', 'wet around')} ${new Date(next.time).getHours()}:00` : `${deg}, ${t('voorlopig droog', 'dry for now')}`;
@@ -73,6 +104,7 @@
     document.documentElement.lang = lang;
     $('date').textContent = moving ? (first ? t('Tik op de andere tegel', 'Tap the other tile') : t('Tik op twee tegels', 'Tap two tiles')) : new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date());
     document.querySelectorAll('.place').forEach((a) => { a.querySelector('.about').textContent = ABOUT[a.dataset.app](); });
+    document.querySelector('.place.buitje').classList.toggle('soon', DEMO || rainSoon());
     document.querySelectorAll('[data-text]').forEach((el) => { el.textContent = t(...TEXT[el.dataset.text]); });
     $('settings-title').textContent = t('Instellingen', 'Settings');
     $('open-settings').setAttribute('aria-label', moving ? t('Klaar', 'Done') : t('Instellingen', 'Settings'));
@@ -222,8 +254,9 @@
 
   // ---------------------------------------------------------------- start
   window.addEventListener('resize', fitScreen);
-  window.addEventListener('pageshow', () => { theme = read('plekje.theme', 'auto'); applyTheme(); fitScreen(); render(); }); // also when you come back from an app
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }); // a new day
+  window.addEventListener('pageshow', () => { theme = read('plekje.theme', 'auto'); applyTheme(); fitScreen(); render(); checkRain(); }); // also when you come back from an app
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); checkRain(); } }); // a new day
+  setInterval(() => { if (!document.hidden) { render(); checkRain(); } }, MIN);
   for (const ms of [300, 1200]) setTimeout(fitScreen, ms); // iOS settles the size shortly after launch
   systemDark.addEventListener('change', applyTheme);
   place(); applyTheme(); render(); fitScreen();

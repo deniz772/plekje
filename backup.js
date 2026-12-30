@@ -4,7 +4,7 @@ const plekjeBackup = (() => {
   // Everything the apps save, except what they can fetch again (kiesje.live, the weather of buitje).
   const KEYS = {
     kentekentje: ['recent'],
-    rondje: ['mode', 'periods', 'days', 'cycle', 'preg', 'appts', 'past'],
+    rondje: ['mode', 'periods', 'days', 'cycle', 'preg', 'appts', 'past', 'bag'],
     kiesje: ['services', 'genres', 'type', 'source', 'shelf', 'list', 'seen', 'key'],
     restje: ['items', 'recipes', 'list', 'log', 'eans'],
     buitje: ['places', 'view'],
@@ -31,6 +31,7 @@ const plekjeBackup = (() => {
       preg: (p) => p === null || (obj(p) && day(p.due) && optional(p.done, arr)),
       appts: (l) => arr(l) && l.every((a) => obj(a) && str(a.id) && str(a.title) && day(a.date) && str(a.time) && str(a.note)),
       past: (l) => arr(l) && l.every(obj),
+      bag: (l) => arr(l) && l.every((x) => obj(x) && str(x.id) && str(x.name) && ['papers', 'you', 'baby', 'partner'].includes(x.cat)),
     },
     kiesje: { // kiesje itself also cleans what it reads
       services: strings, genres: strings, type: str, source: str, shelf: str, key: str,

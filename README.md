@@ -24,10 +24,13 @@ A backup made in the separate rondje or restje can be restored there too. The se
 
 The weather comes from KNMI's model through Open-Meteo. On the map, rain is KNMI's radar forecast (radar_forecast 2.0, CC BY 4.0) from its open map service, which allows one picture per second and has a quota shared by everyone; snow and wind come from Open-Meteo. The base map is the BRT Achtergrondkaart (Kadaster, CC BY 4.0) through PDOK. KNMI's written report and the measured temperature are left out: they need the small server of the separate buitje on Cloudflare Pages.
 
+The buitje tile shows rain within the hour. For that, the start screen asks KNMI's radar (or else Open-Meteo) about the place that buitje shows, rounded to about a kilometre.
+
 ## Files
 
     index.html, hub.css, hub.js   the start screen, and the language and appearance of all apps
     backup.js                     the backup of all apps
+    rain.js                       rain within the hour, for the buitje tile
     home.css, home.js             the button in each app that goes back to the start screen
     kentekentje/ rondje/ kiesje/ restje/ buitje/ tripje/   the apps
     figures/                      the symbols on the start screen
