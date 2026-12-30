@@ -2,7 +2,7 @@
    The newest version comes first; the saved copy is used when the network is slow or gone.
    Change CACHE whenever you upload new files, so phones pick them up.
    Every app on the same github.io address shares its caches, so this only touches its own. */
-const CACHE = 'plekje-2.0';
+const CACHE = 'plekje-2.1';
 const FILES = ['./', 'hub.css', 'hub.js', 'backup.js', 'home.css', 'home.js', 'manifest.webmanifest',
   'figures/kentekentje.svg', 'figures/rondje.svg', 'figures/kiesje.svg', 'figures/restje.svg', 'figures/buitje.svg', 'figures/tripje.svg',
   'kentekentje/', 'kentekentje/style.css', 'kentekentje/figures.js', 'kentekentje/english.js', 'kentekentje/app.js',

@@ -55,6 +55,12 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 560px) { .place { padding: 24px 24px 0; } .place .mark { height: 34px; } .about { font-size: 16px; } }
 @media (max-width: 340px) { .page { padding-left: 14px; padding-right: 14px; } .place .mark { height: 23px; } }
 
+/* Swapping tiles */
+.i-done, .top.moving .i-set { display: none; } .top.moving .i-done { display: block; }
+.top.moving .round-button { background: var(--accent); color: var(--on-accent); }
+.top.moving #date { color: var(--text); font-weight: 600; }
+.moving .place { transform: scale(.94); } .moving .place.picked { transform: scale(1); outline: 4px solid var(--accent); outline-offset: 2px; }
+
 /* ---------- Settings ---------- */
 
 dialog { position: fixed; inset: auto 0 var(--cut); width: 100%; max-width: 600px; max-height: 86%; margin: 0 auto; padding: 12px 20px max(24px, var(--safe-bottom)); overflow-y: auto; border: 0; border-radius: 34px 34px 0 0; background: var(--bg); color: var(--text); }

@@ -61,6 +61,8 @@ const plekjeBackup = (() => {
   function collect() {
     const data = { app: 'plekje', version: 1, made: new Date().toISOString(), looks: {}, apps: {} };
     for (const app of ALL) for (const k of LOOKS) { const v = saved(`${app}.${k}`); if (look(k, v)) data.looks[`${app}.${k}`] = v; }
+    const order = saved('plekje.order');
+    if (strings(order)) data.looks['plekje.order'] = order;
     for (const [app, keys] of Object.entries(KEYS)) {
       data.apps[app] = {};
       for (const k of keys) { const v = saved(`${app}.${k}`); if (v !== undefined && v !== null) data.apps[app][k] = v; }
@@ -93,6 +95,7 @@ const plekjeBackup = (() => {
     if (apps.rondje && apps.rondje.mode === 'pregnancy' && !apps.rondje.preg) throw new Error('rondje.preg');
     const looks = {};
     for (const app of ALL) for (const k of LOOKS) { const key = `${app}.${k}`, v = obj(d.looks) ? d.looks[key] : undefined; if (look(k, v)) looks[key] = v; }
+    if (obj(d.looks) && strings(d.looks['plekje.order'])) looks['plekje.order'] = d.looks['plekje.order']; // the start screen checks the names
     return { made: d.made, looks, apps };
   }
 

@@ -1,7 +1,7 @@
 /* plekje: the start screen. Every app keeps its own data under its own name (localStorage: 'restje.items' and so on).
    This page only reads a few things for the tiles, and sets the language and appearance of all apps at once. */
 (() => {
-  const VERSION = '2.0';
+  const VERSION = '2.1';
   const DEMO = !!window.PLEKJE_DEMO; // set only in the preview build
   const APPS = ['kentekentje', 'rondje', 'kiesje', 'restje', 'buitje', 'tripje'];
   const $ = (id) => document.getElementById(id);
@@ -10,6 +10,10 @@
 
   let lang = read('plekje.lang', /^en/i.test(navigator.language || '') ? 'en' : 'nl') === 'en' ? 'en' : 'nl';
   let theme = read('plekje.theme', 'auto');
+  // The order of the tiles, from left to right and from top to bottom. A new app comes at the end.
+  const tidy = (list) => { const l = Array.isArray(list) ? list.filter((a, i) => APPS.includes(a) && list.indexOf(a) === i) : []; return [...l, ...APPS.filter((a) => !l.includes(a))]; };
+  let order = tidy(read('plekje.order', ['buitje', 'rondje', 'kiesje', 'restje', 'kentekentje', 'tripje']));
+  let moving = false, first = null; // swapping tiles: the tile you tapped first
   const t = (nl, en) => (lang === 'en' ? en : nl);
   // An app that was never opened starts in the language of this screen.
   for (const app of APPS) if (read(`${app}.lang`, null) === null) write(`${app}.lang`, lang);
@@ -52,6 +56,7 @@
     },
   };
   const TEXT = {
+    tiles: ['Beginscherm', 'Start screen'], swap: ['Verplaats de tegels', 'Move the tiles'],
     language: ['Taal', 'Language'], appearance: ['Weergave', 'Appearance'],
     forAll: ['Dit geldt meteen voor alle apps.', 'This applies to all apps at once.'],
     backup: ['Reservekopie van alle apps', 'Backup of all apps'],
@@ -66,11 +71,14 @@
 
   function render() {
     document.documentElement.lang = lang;
-    $('date').textContent = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date());
+    $('date').textContent = moving ? (first ? t('Tik op de andere tegel', 'Tap the other tile') : t('Tik op twee tegels', 'Tap two tiles')) : new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'nl-NL', { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date());
     document.querySelectorAll('.place').forEach((a) => { a.querySelector('.about').textContent = ABOUT[a.dataset.app](); });
     document.querySelectorAll('[data-text]').forEach((el) => { el.textContent = t(...TEXT[el.dataset.text]); });
     $('settings-title').textContent = t('Instellingen', 'Settings');
-    $('open-settings').setAttribute('aria-label', t('Instellingen', 'Settings'));
+    $('open-settings').setAttribute('aria-label', moving ? t('Klaar', 'Done') : t('Instellingen', 'Settings'));
+    $('places').classList.toggle('moving', moving);
+    document.querySelector('.top').classList.toggle('moving', moving);
+    document.querySelectorAll('.place').forEach((a) => a.classList.toggle('picked', a.dataset.app === first));
     $('close-settings').setAttribute('aria-label', t('Sluit', 'Close'));
     $('places').setAttribute('aria-label', t('Apps', 'Apps'));
     $('lang').setAttribute('aria-label', t('Taal', 'Language'));
@@ -109,7 +117,25 @@
 
   // ---------------------------------------------------------------- what the buttons do
   const dialog = $('settings');
-  $('open-settings').addEventListener('click', () => dialog.showModal());
+  $('open-settings').addEventListener('click', () => { if (moving) stopMoving(); else dialog.showModal(); });
+  // Swapping tiles: tap one and then the other. The apps don't open until you're done.
+  function place() { const now = [...$('places').children].map((a) => a.dataset.app); if (order.some((a, i) => a !== now[i])) $('places').append(...order.map((a) => $('places').querySelector(`[data-app="${a}"]`))); }
+  function stopMoving() { moving = false; first = null; render(); }
+  $('swap').addEventListener('click', () => { dialog.close(); moving = true; first = null; render(); });
+  $('places').addEventListener('click', (e) => {
+    if (!moving) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const a = e.target.closest('.place');
+    if (!a) return;
+    const app = a.dataset.app;
+    if (!first) first = app;
+    else {
+      if (first !== app) { const other = first; order = order.map((x) => (x === app ? other : x === other ? app : x)); write('plekje.order', order); place(); a.focus({ preventScroll: true }); }
+      first = null;
+    }
+    render();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && moving) stopMoving(); });
   $('close-settings').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog && e.clientY < dialog.getBoundingClientRect().top) dialog.close(); });
   const setAll = (key, value) => ['plekje', ...APPS].forEach((app) => write(`${app}.${key}`, value));
@@ -161,7 +187,7 @@
   $('backup-yes').addEventListener('click', () => {
     try { plekjeBackup.restore(picked); } catch (e) { drop(); say(t('Terugzetten lukt niet. Er is niets veranderd.', 'Restoring didn’t work. Nothing was changed.')); return; }
     drop();
-    lang = read('plekje.lang', lang) === 'en' ? 'en' : 'nl'; theme = read('plekje.theme', 'auto');
+    lang = read('plekje.lang', lang) === 'en' ? 'en' : 'nl'; theme = read('plekje.theme', 'auto'); order = tidy(read('plekje.order', order)); place();
     applyTheme(); render();
     say(t('Alles is teruggezet.', 'Everything is restored.')); $('backup-pick').focus();
   });
@@ -200,7 +226,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); }); // a new day
   for (const ms of [300, 1200]) setTimeout(fitScreen, ms); // iOS settles the size shortly after launch
   systemDark.addEventListener('change', applyTheme);
-  applyTheme(); render(); fitScreen();
+  place(); applyTheme(); render(); fitScreen();
 
   if (!DEMO) {
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* not allowed */ }
