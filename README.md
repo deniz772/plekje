@@ -1,6 +1,6 @@
 # plekje
 
-kentekentje, rondje, kiesje and restje in one app, each in its own place. Dutch and English.
+kentekentje, rondje, kiesje, restje, buitje and tripje in one app, each in its own place. Dutch and English.
 A web app for the Home Screen: no server, no account, no build step. Works offline.
 
 ## Put it online (GitHub Pages, browser only)
@@ -15,21 +15,25 @@ New version later: upload the changed files, and raise `CACHE` in `sw.js` so pho
 
 ## Backup, and bringing your data along
 
-On the start screen: Settings > Make a backup. One file holds everything from the four apps; Settings > Restore a backup puts it back.
+On the start screen: Settings > Make a backup. One file holds everything from the apps; Settings > Restore a backup puts it back.
 The file is not encrypted and holds rondje's data and the TMDB key, so never put it in this repository.
 A new Home Screen icon starts empty: make the backup in the old one, restore it in the new one, and only then remove the old icon.
 A backup made in the separate rondje or restje can be restored there too. The separate kentekentje and kiesje have no backup.
 
+## buitje in plekje
+
+The weather comes from KNMI's model through Open-Meteo. KNMI's written report and the measured temperature are left out: they need the small server of the separate buitje on Cloudflare Pages.
+
 ## Files
 
     index.html, hub.css, hub.js   the start screen, and the language and appearance of all apps
-    backup.js                     the backup of all four apps
+    backup.js                     the backup of all apps
     home.css, home.js             the button in each app that goes back to the start screen
-    kentekentje/ rondje/ kiesje/ restje/   the apps, as in their own repositories
-    figures/                      the four symbols on the start screen
+    kentekentje/ rondje/ kiesje/ restje/ buitje/ tripje/   the apps
+    figures/                      the symbols on the start screen
     fonts/                        Google Sans (SIL Open Font License), shared by everything
     sw.js                         offline support for everything
     manifest.webmanifest, icons/  for the Home Screen
 
-Data: RDW open data (kentekentje), TMDB and JustWatch (kiesje), Open Food Facts (restje). rondje sends nothing anywhere.
+Data: RDW open data (kentekentje), TMDB and JustWatch (kiesje), Open Food Facts (restje), KNMI via Open-Meteo (CC BY 4.0) and PDOK (buitje). tripje sends nothing anywhere. rondje sends nothing anywhere.
 Never put a TMDB key in these files: you fill it in inside the app.

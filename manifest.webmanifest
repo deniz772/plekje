@@ -1,7 +1,7 @@
 {
   "name": "plekje",
   "short_name": "plekje",
-  "description": "kentekentje, rondje, kiesje en restje op één plek.",
+  "description": "kentekentje, rondje, kiesje, restje, buitje en tripje op één plek.",
   "lang": "nl",
   "id": "./",
   "start_url": "./",
@@ -19,6 +19,8 @@
     { "name": "kentekentje", "url": "kentekentje/" },
     { "name": "rondje", "url": "rondje/" },
     { "name": "kiesje", "url": "kiesje/" },
-    { "name": "restje", "url": "restje/" }
+    { "name": "restje", "url": "restje/" },
+    { "name": "buitje", "url": "buitje/" },
+    { "name": "tripje", "url": "tripje/" }
   ]
 }

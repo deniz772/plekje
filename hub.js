@@ -1,9 +1,9 @@
 /* plekje: the start screen. Every app keeps its own data under its own name (localStorage: 'restje.items' and so on).
-   This page only reads two counts, and sets the language and appearance of all four apps at once. */
+   This page only reads a few things for the tiles, and sets the language and appearance of all apps at once. */
 (() => {
-  const VERSION = '1.3';
+  const VERSION = '2.0';
   const DEMO = !!window.PLEKJE_DEMO; // set only in the preview build
-  const APPS = ['kentekentje', 'rondje', 'kiesje', 'restje'];
+  const APPS = ['kentekentje', 'rondje', 'kiesje', 'restje', 'buitje', 'tripje'];
   const $ = (id) => document.getElementById(id);
   const read = (key, fallback) => { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* full or private mode */ } };
@@ -30,16 +30,35 @@
       const n = Array.isArray(items) ? items.filter((i) => i && i.place !== 'freezer' && typeof i.date === 'string' && i.date && i.date <= tomorrow).length : 0;
       return n ? t(`${n} ${n === 1 ? 'ding moet' : 'dingen moeten'} snel op`, `${n} ${n === 1 ? 'thing' : 'things'} to eat soon`) : t('Wat eet je eerst op?', 'What to eat first?');
     },
+    /** From the forecast that buitje fetched last, as long as that is from today. */
+    buitje() {
+      const all = read('buitje.forecasts', {}), view = read('buitje.view', {}), p = view && view.type === 'place' && view.place;
+      const f = all && all[p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? `${p.lat.toFixed(3)},${p.lon.toFixed(3)}` : 'here'], now = Date.now();
+      const hours = f && now - f.fetchedAt < 12 * 3600000 && Array.isArray(f.hours) ? f.hours : [];
+      const at = hours.find((h) => h && h.time <= now && now - h.time < 3600000);
+      if (!at || !Number.isFinite(at.temp)) return t('Wat voor weer wordt het?', 'What’s the weather like?');
+      const deg = `${Math.round(at.temp) || 0}°`.replace('-', '−'), wet = (h) => h.code >= 51 && h.prob !== 0;
+      if (wet(at)) return `${deg}, ${t('nu nat', 'wet now')}`;
+      const next = hours.find((h) => h && h.time > now && h.time < now + 8 * 3600000 && wet(h) && (h.prob == null || h.prob >= 40));
+      return next ? `${deg}, ${t('nat rond', 'wet around')} ${new Date(next.time).getHours()}:00` : `${deg}, ${t('voorlopig droog', 'dry for now')}`;
+    },
+    tripje() {
+      const trips = read('tripje.trips', []), today = iso(new Date());
+      const next = (Array.isArray(trips) ? trips : []).filter((x) => x && typeof x.start === 'string' && typeof x.end === 'string' && x.end >= today).sort((a, b) => (a.start < b.start ? -1 : 1))[0];
+      if (!next) return t('Waar ga je heen?', 'Where to next?');
+      if (next.start <= today) return `${t('Nu', 'Now')}: ${next.name}`;
+      const n = Math.round((Date.parse(next.start) - Date.parse(today)) / 86400000);
+      return `${next.name}, ${n === 1 ? t('morgen', 'tomorrow') : t(`nog ${n} dagen`, `${n} days to go`)}`;
+    },
   };
   const TEXT = {
-    free: ['Nog een plekje vrij', 'Room for one more'],
     language: ['Taal', 'Language'], appearance: ['Weergave', 'Appearance'],
-    forAll: ['Dit geldt meteen voor alle vier de apps.', 'This applies to all four apps at once.'],
+    forAll: ['Dit geldt meteen voor alle apps.', 'This applies to all apps at once.'],
     backup: ['Reservekopie van alle apps', 'Backup of all apps'],
     make: ['Maak een reservekopie', 'Make a backup'], pick: ['Zet een reservekopie terug', 'Restore a backup'],
     ask: ['Deze reservekopie terugzetten?', 'Restore this backup?'], no: ['Annuleer', 'Cancel'], yes: ['Zet terug', 'Restore'],
-    backupText: ['Het bestand is niet versleuteld. Alles uit de vier apps staat erin, ook rondje en je TMDB-sleutel. Bewaar het waar alleen jij erbij kunt.',
-      'The file is not encrypted. It holds everything from the four apps, including rondje and your TMDB key. Keep it where only you can open it.'],
+    backupText: ['Het bestand is niet versleuteld. Alles uit de apps staat erin, ook rondje en je TMDB-sleutel. Bewaar het waar alleen jij erbij kunt.',
+      'The file is not encrypted. It holds everything from the apps, including rondje and your TMDB key. Keep it where only you can open it.'],
     move: ['Gegevens uit je losse apps', 'Data from your separate apps'],
     moveText: ['Maak in de losse rondje en restje een reservekopie via Instellingen (bij rondje onder Je gegevens). Zet die hierboven terug. De losse kentekentje en kiesje hebben geen reservekopie en beginnen leeg.',
       'In the separate rondje and restje, make a backup in Settings (in rondje under Your data). Then restore it above. The separate kentekentje and kiesje have no backup and start empty.'],
@@ -97,7 +116,7 @@
   $('lang').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { lang = b.dataset.v; setAll('lang', lang); render(); } });
   $('theme').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { theme = b.dataset.v; setAll('theme', theme); applyTheme(); render(); } });
 
-  // ---------------------------------------------------------------- one backup for all four apps
+  // ---------------------------------------------------------------- one backup for all apps
   let picked = null; // a checked backup, waiting for your yes
   const say = (text) => { $('backup-said').textContent = text; };
   const drop = () => { picked = null; $('backup-ask').hidden = true; };
@@ -131,6 +150,8 @@
     if (n.rondje !== undefined) lines.push(`rondje: ${n.rondje ? t('gegevens aanwezig', 'has data') : t('leeg', 'empty')}`);
     if (n.kiesje !== undefined) lines.push(`kiesje: ${n.kiesje} ${t('op je kijklijst', 'on your watchlist')}${n.key ? t(', met TMDB-sleutel', ', with TMDB key') : ''}`);
     if (n.restje !== undefined) lines.push(`restje: ${n.restje} ${n.restje === 1 ? t('ding', 'item') : t('dingen', 'items')} ${t('in huis', 'at home')}`);
+    if (n.buitje !== undefined) lines.push(`buitje: ${n.buitje} ${n.buitje === 1 ? t('plaats', 'place') : t('plaatsen', 'places')}`);
+    if (n.tripje !== undefined) lines.push(`tripje: ${n.tripje} ${n.tripje === 1 ? t('reis', 'trip') : t('reizen', 'trips')}`);
     lines.push(t('Dit vervangt wat er nu in deze apps staat.', 'This replaces what is in these apps now.'));
     $('backup-what').textContent = lines.join('\n');
     $('backup-ask').hidden = false;
@@ -146,7 +167,7 @@
   });
 
   if (DEMO) { // claude.ai shows one page at a time, so there an app opens inside this one
-    const BG = { kentekentje: ['#FFB800', '#0E0D0A'], rondje: ['#FCE1E8', '#35111F'], kiesje: ['#DCE7F7', '#0D1526'], restje: ['#E0F4E5', '#0D2B1B'] };
+    const BG = { kentekentje: ['#FFB800', '#0E0D0A'], rondje: ['#FCE1E8', '#35111F'], kiesje: ['#DCE7F7', '#0D1526'], restje: ['#E0F4E5', '#0D2B1B'], buitje: ['#E3ECFD', '#111D47'], tripje: ['#FFE6D2', '#35190A'] };
     let open = null, from = null;
     $('places').addEventListener('click', (e) => {
       const a = e.target.closest('.place');

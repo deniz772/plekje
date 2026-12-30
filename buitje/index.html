@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>buitje</title>
+  <meta name="description" content="Het weer van het KNMI, simpel.">
+  <meta name="theme-color" content="#E3ECFD">
+  <script>
+    // Before the first paint, so the page never flashes in the wrong colours.
+    (function () {
+      var t = null;
+      try { t = JSON.parse(localStorage.getItem('buitje.theme')); } catch (e) { /* automatic */ }
+      var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      if (dark) document.querySelector('meta[name="theme-color"]').content = '#111D47';
+    })();
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="plekje">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="../icons/icon-192.png">
+  <link rel="preload" href="../fonts/GoogleSans-Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../fonts/GoogleSans-Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../home.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="../home.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

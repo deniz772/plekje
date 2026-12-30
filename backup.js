@@ -1,12 +1,14 @@
-/* plekje: one backup of all four apps, as a file. Used by the settings of the start screen.
+/* plekje: one backup of all apps, as a file. Used by the settings of the start screen.
    A file is checked completely before anything on the phone is replaced. */
 const plekjeBackup = (() => {
-  // Everything the apps save, except what they can fetch again (kiesje.live).
+  // Everything the apps save, except what they can fetch again (kiesje.live, the weather of buitje).
   const KEYS = {
     kentekentje: ['recent'],
     rondje: ['mode', 'periods', 'days', 'cycle', 'preg', 'appts', 'past'],
     kiesje: ['services', 'genres', 'type', 'source', 'shelf', 'list', 'seen', 'key'],
     restje: ['items', 'recipes', 'list', 'log', 'eans'],
+    buitje: ['places', 'view'],
+    tripje: ['trips', 'active'],
   };
   const LOOKS = ['lang', 'theme'];
   const ALL = ['plekje', ...Object.keys(KEYS)];
@@ -41,6 +43,15 @@ const plekjeBackup = (() => {
       log: (l) => arr(l) && l.every((x) => obj(x) && day(x.date)),
       eans: (e) => obj(e) && Object.values(e).every((x) => obj(x) && str(x.name)),
     },
+  };
+  // Two apps that came later: a backup from before that leaves them alone.
+  const place = (p) => obj(p) && str(p.name) && Number.isFinite(p.lat) && Number.isFinite(p.lon) && optional(p.region, str);
+  CHECK.buitje = { places: (l) => arr(l) && l.every(place), view: (v) => obj(v) && (v.type === 'here' || (v.type === 'place' && place(v.place))) };
+  CHECK.tripje = {
+    active: str,
+    trips: (l) => arr(l) && l.every((t) => obj(t) && str(t.id) && str(t.name) && day(t.start) && day(t.end) && t.end >= t.start && str(t.kind)
+      && arr(t.bag) && t.bag.every((x) => obj(x) && str(x.id) && str(x.name) && ['docs', 'clothes', 'wash', 'tech', 'extra'].includes(x.cat))
+      && arr(t.plan) && t.plan.every((p) => obj(p) && str(p.type) && str(p.title) && str(p.id) && day(p.date) && (p.end === '' || day(p.end)) && /^(|\d\d:\d\d)$/.test(p.time) && str(p.note) && str(p.link))),
   };
   const look = (key, v) => (key === 'lang' ? ['nl', 'en'] : ['auto', 'light', 'dark']).includes(v);
 
@@ -97,9 +108,9 @@ const plekjeBackup = (() => {
 
   const size = (x) => (arr(x) ? x.length : obj(x) ? Object.keys(x).length : 0);
   /** What is in it, to show before replacing. Says nothing personal about rondje. */
-  const count = ({ apps: { kentekentje: a, rondje: b, kiesje: c, restje: d } }) => ({
+  const count = ({ apps: { kentekentje: a, rondje: b, kiesje: c, restje: d, buitje: e, tripje: f } }) => ({
     kentekentje: a && size(a.recent), rondje: b && (b.mode || size(b.periods) || size(b.days) || size(b.appts) || size(b.past) ? 1 : 0),
-    kiesje: c && size(c.list), key: !!(c && c.key), restje: d && size(d.items),
+    kiesje: c && size(c.list), key: !!(c && c.key), restje: d && size(d.items), buitje: e && size(e.places), tripje: f && size(f.trips),
   });
 
   return { collect, parse, restore, count };
