@@ -36,19 +36,19 @@
     const spot = rainSpot(), last = read('buitje.rain', null);
     if (DEMO || rainBusy || !spot || document.hidden || (last && last.key === spot.key && Date.now() - last.at < 10 * MIN)) return;
     rainBusy = true;
-    try { write('buitje.rain', { key: spot.key, at: Date.now(), ...await plekjeRain.ahead(spot.lat, spot.lon) }); render(); } catch (e) { /* offline: the tile shows the forecast */ }
+    try { write('buitje.rain', { key: spot.key, at: Date.now(), ...await plekjeRain.ahead(spot.lat, spot.lon) }); render(); } catch (e) { if (navigator.onLine !== false) write('buitje.rain', { key: spot.key, at: Date.now(), failed: true }); } // the tile shows the forecast; tries again in 10 minutes
     rainBusy = false;
   }
   function rainText(hour) {
     const spot = DEMO ? { key: 'demo', name: '' } : rainSpot(), r = DEMO ? { key: 'demo', at: Date.now(), wet: false, change: Date.now() + 20 * MIN } : read('buitje.rain', null);
-    if (!spot || !r || r.key !== spot.key || Date.now() - r.at > 20 * MIN) return '';
+    if (!spot || !r || r.failed || r.key !== spot.key || Date.now() - r.at > 20 * MIN) return '';
     const snow = hour && [71, 73, 75, 77, 85, 86].includes(hour.code), what = snow ? t('sneeuw', 'snow') : t('regen', 'rain'), where = spot.name ? ` (${spot.name})` : '';
     if (r.change === null) return `${r.wet ? t(`nog een uur ${what}`, `${what} for an hour`) : t('komend uur droog', 'dry for an hour')}${where}`;
     const n = Math.round((r.change - Date.now()) / (5 * MIN)) * 5;
     if (n <= 0) return `${r.wet ? t('nu weer droog', 'dry again now') : t(`nu ${what}`, `${what} now`)}${where}`;
     return `${r.wet ? t(`droog over ${n} min`, `dry in ${n} min`) : t(`${what} over ${n} min`, `${what} in ${n} min`)}${where}`;
   }
-  const rainSoon = () => { const r = read('buitje.rain', null), spot = rainSpot(); return !DEMO && !!spot && !!r && r.key === spot.key && !r.wet && r.change !== null && Date.now() - r.at < 20 * MIN; };
+  const rainSoon = () => { const r = read('buitje.rain', null), spot = rainSpot(); return !DEMO && !!spot && !!r && !r.failed && r.key === spot.key && !r.wet && r.change !== null && Date.now() - r.at < 20 * MIN; };
   const ABOUT = {
     kentekentje: () => t('Kenteken en APK', 'Plate and APK'),
     // Never anything personal here: this screen is easy to read along with.
