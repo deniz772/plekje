@@ -48,10 +48,19 @@
     <h3 data-text="appearance"></h3>
     <div class="segment" id="theme" role="group"><button type="button" data-v="auto"></button><button type="button" data-v="light"></button><button type="button" data-v="dark"></button></div>
     <p data-text="forAll"></p>
+    <div id="backup">
+      <h3 data-text="backup"></h3>
+      <div class="rows"><button type="button" id="backup-make" data-text="make"></button><button type="button" id="backup-pick" data-text="pick"></button></div>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      <div class="card" id="backup-ask" tabindex="-1" hidden><b data-text="ask"></b><p id="backup-what"></p><div class="choice"><button type="button" id="backup-no" data-text="no"></button><button type="button" id="backup-yes" data-text="yes"></button></div></div>
+      <p id="backup-said" role="status"></p>
+      <p data-text="backupText"></p>
+    </div>
     <h3 data-text="move"></h3>
     <p class="card" data-text="moveText"></p>
     <p id="version"></p>
   </dialog>
+  <script src="backup.js"></script>
   <script src="hub.js"></script>
 </body>
 </html>
