@@ -1,7 +1,7 @@
 /* plekje: the start screen. Every app keeps its own data under its own name (localStorage: 'restje.items' and so on).
    This page only reads a few things for the tiles, and sets the language and appearance of all apps at once. */
 (() => {
-  const VERSION = '2.4';
+  const VERSION = '2.5';
   const DEMO = !!window.PLEKJE_DEMO; // set only in the preview build
   const APPS = ['kentekentje', 'rondje', 'kiesje', 'restje', 'buitje', 'tripje'];
   const $ = (id) => document.getElementById(id);
