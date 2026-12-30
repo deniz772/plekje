@@ -23,7 +23,7 @@ kentekentje and kiesje have no backup. Remove the separate apps only after you h
     index.html, hub.css, hub.js   the start screen, and the language and appearance of all apps
     home.css, home.js             the button in each app that goes back to the start screen
     kentekentje/ rondje/ kiesje/ restje/   the apps, as in their own repositories
-    figures/                      the four characters on the start screen
+    figures/                      the four symbols on the start screen
     fonts/                        Google Sans (SIL Open Font License), shared by everything
     sw.js                         offline support for everything
     manifest.webmanifest, icons/  for the Home Screen
