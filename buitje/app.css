@@ -480,3 +480,44 @@ a { color: var(--accent); text-decoration: none; }
 /* in plekje the bar also has the button back to the start screen, so Vandaag shows no date */
 .top.with-home #date:not(.right) { flex: 1; visibility: hidden; width: 0; }
 .top.with-home .place-button { flex: 0 1 auto; }
+
+/* ---------- Kaart ---------- */
+
+.fit [data-tab="map"] { flex: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+.map-card { position: relative; flex: 1; min-height: 250px; border-radius: 30px; overflow: hidden; isolation: isolate; background: #C4C4C4; box-shadow: var(--shadow); --map-ink: #13213F; }
+.map-view { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.map-tiles { position: absolute; inset: 0; isolation: isolate; }
+.map-tiles img, .map-rain, .map-field, .map-outline { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.map-tiles img { width: 256px; height: 256px; opacity: 0; } .map-tiles img.on { opacity: 1; }
+.map-rain { opacity: .74; } .map-field { opacity: .66; }
+.map-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-outline path { fill: #FFFFFF; stroke: #B9C4D6; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.map-card:has(.map-outline) { background: #DCEBF8; }
+.map-dot, .map-pin { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; pointer-events: none; }
+.map-dot { background: #1A73FF; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(10, 30, 90, .5); }
+.map-dot::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; background: rgba(26, 115, 255, .24); animation: map-pulse 2.4s ease-out infinite; }
+@keyframes map-pulse { 0% { transform: scale(.4); opacity: 1; } 80%, 100% { transform: scale(1.15); opacity: 0; } }
+.map-pin { background: #fff; border: 5px solid #0F172A; box-shadow: 0 1px 6px rgba(10, 30, 90, .4); }
+.map-legend { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px; border-radius: 15px; background: var(--nav); font-size: 12.5px; font-weight: 600; pointer-events: none; }
+.map-legend i { width: 88px; height: 8px; border-radius: 4px; }
+.map-buttons { position: absolute; right: 12px; top: 12px; display: grid; gap: 8px; }
+.map-buttons .round-button { width: 44px; height: 44px; }
+.map-note { position: absolute; left: 12px; right: 12px; bottom: 30px; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto; padding: 8px 16px; border-radius: 20px; background: var(--nav); font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; }
+.map-source { position: absolute; left: 14px; bottom: 7px; padding: 1px 7px; border-radius: 8px; background: rgba(255, 255, 255, .78); color: #33415C; font-size: 11px; pointer-events: none; }
+.map-time { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 20px 12px 14px; border-radius: 30px; background: var(--card); box-shadow: var(--shadow); }
+.map-time .round-button { width: 48px; height: 48px; background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.map-time .round-button svg { width: 24px; height: 24px; }
+.map-slide { flex: 1; min-width: 0; }
+.map-when { display: flex; align-items: baseline; gap: 8px; } .map-when b { font-size: 20px; letter-spacing: -.02em; } .map-when span { font-size: 14px; color: var(--secondary); }
+.map-slide input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 34px; margin: 0; background: none; touch-action: none; cursor: pointer; }
+.map-slide input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--at, 0%), var(--tint) var(--at, 0%)); }
+.map-slide input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 4px solid var(--card); background: var(--accent); box-shadow: 0 1px 6px rgba(15, 35, 90, .35); }
+.map-slide input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--tint); } .map-slide input::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--accent); }
+.map-slide input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--card); background: var(--accent); }
+.map-slide input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: 12px; }
+.map-ends { display: flex; justify-content: space-between; margin-top: -3px; font-size: 12px; color: var(--secondary); }
+.small .map-time { padding-block: 7px; } .small [data-tab="map"] { gap: 9px; }
+:root.dark .map-card { background: #3B3B3B; --map-ink: #F1F6FF; }
+:root.dark .map-tiles { filter: invert(.88) hue-rotate(180deg) brightness(.95); }
+:root.dark .map-card:has(.map-outline) { background: #22304F; }
+@media (prefers-reduced-motion: reduce) { .map-dot::before { animation: none; transform: scale(.9); } }

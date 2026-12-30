@@ -2,14 +2,14 @@
    The newest version comes first; the saved copy is used when the network is slow or gone.
    Change CACHE whenever you upload new files, so phones pick them up.
    Every app on the same github.io address shares its caches, so this only touches its own. */
-const CACHE = 'plekje-2.2';
+const CACHE = 'plekje-2.3';
 const FILES = ['./', 'hub.css', 'hub.js', 'backup.js', 'home.css', 'home.js', 'manifest.webmanifest',
   'figures/kentekentje.svg', 'figures/rondje.svg', 'figures/kiesje.svg', 'figures/restje.svg', 'figures/buitje.svg', 'figures/tripje.svg',
   'kentekentje/', 'kentekentje/style.css', 'kentekentje/figures.js', 'kentekentje/english.js', 'kentekentje/app.js',
   'rondje/', 'rondje/app.css', 'rondje/data.js', 'rondje/figures.js', 'rondje/app.js',
   'kiesje/', 'kiesje/style.css', 'kiesje/figures.js', 'kiesje/titles.js', 'kiesje/english.js', 'kiesje/app.js',
   'restje/', 'restje/app.css', 'restje/data.js', 'restje/figures.js', 'restje/import.js', 'restje/scan.js', 'restje/app.js',
-  'buitje/', 'buitje/app.css', 'buitje/app.js', 'buitje/img/wordmark-light.png', 'buitje/img/wordmark-dark.png',
+  'buitje/', 'buitje/app.css', 'buitje/map.js', 'buitje/app.js', 'buitje/img/wordmark-light.png', 'buitje/img/wordmark-dark.png',
   'tripje/', 'tripje/app.css', 'tripje/figures.js', 'tripje/packing.js', 'tripje/app.js',
   'fonts/GoogleSans-Regular.woff', 'fonts/GoogleSans-Medium.woff', 'fonts/GoogleSans-SemiBold.woff', 'fonts/GoogleSans-Bold.woff',
   'icons/icon-192.png', 'icons/apple-touch-icon.png'];

@@ -22,7 +22,7 @@ A backup made in the separate rondje or restje can be restored there too. The se
 
 ## buitje in plekje
 
-The weather comes from KNMI's model through Open-Meteo. KNMI's written report and the measured temperature are left out: they need the small server of the separate buitje on Cloudflare Pages.
+The weather comes from KNMI's model through Open-Meteo. On the map, rain is KNMI's radar forecast (radar_forecast 2.0, CC BY 4.0) from its open map service, which allows one picture per second and has a quota shared by everyone; snow and wind come from Open-Meteo. The base map is the BRT Achtergrondkaart (Kadaster, CC BY 4.0) through PDOK. KNMI's written report and the measured temperature are left out: they need the small server of the separate buitje on Cloudflare Pages.
 
 ## Files
 

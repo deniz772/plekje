@@ -110,6 +110,7 @@
     "Regen in de nacht": "Rain at night",
     "Echt weer": "Real weather",
     "Vandaag": "Today",
+    "Kaart": "Map",
     "Morgen": "Tomorrow",
     "Er ging iets mis.": "Something went wrong.",
     "De weerverwachting is nu even te vaak opgevraagd. Probeer het later opnieuw.": "The forecast has been requested too often. Please try again later.",
@@ -1515,12 +1516,14 @@
   const NAV = [
     ['home', 'Vandaag', 'M4 11.200 12 4.500l8 6.700V18a2 2 0 0 1-2 2h-3.200v-5a2.800 2.800 0 0 0-5.600 0v5H6a2 2 0 0 1-2-2z'],
     ['report', 'Weerbericht', 'M7 3.500h7.500L19 8v10a2.500 2.500 0 0 1-2.500 2.500h-9.500A2.500 2.500 0 0 1 4.500 18V6A2.500 2.500 0 0 1 7 3.500zM14 3.800V8.500h4.800M8.200 12.500h7.300M8.200 16.200h5'],
+    ['map', 'Kaart', 'M9 5 4.500 6.800v12.700L9 17.700l6 1.800 4.500-1.800V5L15 6.800zM9 5v12.700M15 6.800v12.700'],
     ['week', 'Week', 'M5 9.500h14M8 3.500v3M16 3.500v3M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM8 13.500h.01M12 13.500h.01M16 13.500h.01M8 16.800h.01M12 16.800h.01'],
     ['month', 'Maand', 'M5 8.800h14M8 3.500v3M16 3.500v3M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM4 12.500h16M4 16.200h16M9.300 9v11M14.700 9v11'],
     ['settings', 'Instellingen', 'M4 7.500h8M17 7.500h3M4 16.500h3M12 16.500h8M14.500 5a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM9.500 14a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z'],
   ].filter(([id]) => RELAY || id !== 'report');
 
   let built = false;
+  let rainMap = null; // the Kaart tab, see map.js
   let scroller = null;
   function build() {
     document.getElementById('app').innerHTML = `${BUDDY_DEFS}
@@ -1530,6 +1533,7 @@
           <button class="round-button" id="places-button" data-action="menu"></button></header>
         <div data-tab="home"><section id="card"></section><div id="today"></div></div>
         <div data-tab="report" id="report" hidden></div>
+        <div data-tab="map" id="map" hidden></div>
         <div data-tab="week" id="week" hidden></div>
         <div data-tab="month" id="month" hidden></div>
         <div data-tab="settings" hidden>${settingsHTML()}</div>
@@ -1548,19 +1552,30 @@
     sheet = null;
     fitScreen();
     scroller = document.getElementById('scroller');
+    if (rainMap) rainMap.hide();
+    const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    rainMap = buitjeMap(document.getElementById('map'), {
+      lang: state.lang, demo: DEMO && DEMO.map,
+      icons: { plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14'), here: ICON.location, play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>', pause: svg('M8.500 6v12M15.500 6v12') },
+      knownPlace: () => (DEMO ? { lat: 52.089, lon: 5.095, at: Date.now() } : LS.get('buitje.location', null)), // the exact spot, not the middle of the town
+      savePlace: (loc) => LS.set('buitje.location', loc),
+      chosenPlace: () => (state.view.type === 'place' ? state.view.place : null),
+    });
+    if (tab === 'map') requestAnimationFrame(() => rainMap.show());
     addPull(scroller);
     addSheetSwipe(document.getElementById('sheet'));
     built = true;
   }
 
   let tab = 'home';
-  const tabScroll = { home: 0, report: 0, week: 0, month: 0, settings: 0 };
+  const tabScroll = { home: 0, map: 0, report: 0, week: 0, month: 0, settings: 0 };
   /** Switches between the tabs; tapping the open tab goes back to the top. */
   function showTab(next) {
     if (next === tab) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     tabScroll[tab] = scroller.scrollTop;
     tab = next;
     render();
+    if (tab === 'map') rainMap.show(); else rainMap.hide();
     scroller.scrollTop = tabScroll[tab];
     if (tab === 'report') translateReport(); // tries again if it didn't work before
   }
@@ -1820,7 +1835,7 @@
         <div class="row"><span>${T('Bronnen')}</span><span class="row-value">KNMI, Open-Meteo, PDOK</span></div>
         <div class="row"><span>${T('Bijgewerkt')}</span><span class="row-value" id="updated"></span></div>
       </div>
-      <p class="section-footer">buitje 7.7 · ${T('Je gegevens blijven op dit toestel.')}</p>`;
+      <p class="section-footer">buitje 8.0 · ${T('Je gegevens blijven op dit toestel.')}</p>`;
   }
 
   const THEMES = [['auto', 'Automatisch'], ['light', 'Licht'], ['dark', 'Donker']];
@@ -1984,6 +1999,7 @@
       case 'menu': openSheet('menu'); break;
       case 'close-sheet': closeSheet(); break;
       case 'home': showTab('home'); break;
+      case 'map': showTab('map'); break;
       case 'week': showTab('week'); break;
       case 'month':
         if (tab === 'month' || !state.month) state.month = thisMonth(); // tapping the open tab goes back to this month
